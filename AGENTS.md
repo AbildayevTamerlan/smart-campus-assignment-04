@@ -15,7 +15,7 @@ the browser: no backend, login, database or external API.
 |---|---|
 | `index.html` → `src/main.tsx` → `src/App.tsx` | Entry point. `App.tsx` holds all state and wires components to the domain functions. |
 | `src/domain/time.ts` | `toHHMM`, `fromHHMM`, constants `MINUTES_PER_DAY` (1440) and `MAX_BOOKING_MINUTES` (120). |
-| `src/domain/availability.ts` | Booking rules: `validateTimes` (AC1, AC2), `overlap` (AC4), `checkAvailability` (AC1–AC5). |
+| `src/domain/availability.ts` | Booking rules: `validateTimes` (AC1, AC2), `overlap` and `isValidBooking` (AC4), `checkAvailability` (AC1–AC5). |
 | `src/domain/roomFilter.ts` | Room filters (F1, F2): capacity and equipment. |
 | `src/data/rooms.ts` | Fictional, read-only room catalog with bookings and `blocked` flag. |
 | `src/components/` | Presentational components, one per file, no business rules. |
@@ -76,7 +76,6 @@ CI runs the same `npm run check` on every push. A green local run does not repla
 
 ## Known issues (do not "fix" without asking)
 
-- Booking intervals are not validated; a reversed booking (`start > end`) never overlaps. Open.
 - End time 24:00 cannot be entered on the page (`<input type="time">` stops at 23:59). Documented, kept as is.
 - `npm audit` reports dev-only vulnerabilities; fixing the critical ones needs a major Vitest upgrade. Deferred until reviewed.
 

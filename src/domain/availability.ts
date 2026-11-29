@@ -46,6 +46,16 @@ export function isValidWindow(start: number, end: number): boolean {
   return 0 <= start && start < end && end <= MINUTES_PER_DAY;
 }
 
+// AC4 data check: an existing booking must itself be a valid interval (integer
+// minutes, 0 ≤ start < end ≤ 1440). Otherwise overlap() cannot be trusted.
+export function isValidBooking(booking: Booking): boolean {
+  return (
+    Number.isInteger(booking.start) &&
+    Number.isInteger(booking.end) &&
+    isValidWindow(booking.start, booking.end)
+  );
+}
+
 // AC2: longer than MAX_BOOKING_MINUTES (exactly the maximum is allowed).
 export function exceedsMaxDuration(start: number, end: number): boolean {
   return end - start > MAX_BOOKING_MINUTES;
@@ -136,6 +146,15 @@ export function checkAvailability(
       ok: false,
       reason: "Room is blocked",
       detail: "This room is currently blocked and cannot be booked.",
+    };
+  }
+  // Fail closed: with a broken booking the schedule cannot be trusted (C1).
+  const broken = bookings.find((b) => !isValidBooking(b));
+  if (broken) {
+    return {
+      ok: false,
+      reason: "Booking data invalid",
+      detail: `Booking "${broken.title}" has invalid times (start ${broken.start}, end ${broken.end}).`,
     };
   }
   const conflict = bookings.find((b) => overlap(start, end, b.start, b.end));
