@@ -329,3 +329,23 @@ describe('checkAvailability – AC4 / AC5 invalid booking data (C1)', () => {
     expect(r.ok).toBe(true);
   });
 });
+
+// C9 (A6 review): each issue names the field(s) it is about (issueFields[i] for
+// issues[i]), so the UI can mark exactly those inputs invalid and link the
+// message to them (AC5).
+describe('validateTimes – AC5 issues name their fields (C9)', () => {
+  const fieldsOf = (input: { now: number | null; start: number | null; end: number | null }) => {
+    const v = validateTimes(input);
+    return v.ok ? [] : v.issueFields;
+  };
+
+  it('missing or fractional fields name that field', () => {
+    expect(fieldsOf({ now: null, start: 600.5, end: null })).toEqual([['Now'], ['Start'], ['End']]);
+  });
+
+  it('window, start-after-now and duration issues name the fields involved', () => {
+    expect(fieldsOf({ now: 480, start: 660, end: 600 })).toEqual([['Start', 'End']]);
+    expect(fieldsOf({ now: 600, start: 600, end: 660 })).toEqual([['Start']]);
+    expect(fieldsOf({ now: 480, start: 540, end: 661 })).toEqual([['End']]);
+  });
+});

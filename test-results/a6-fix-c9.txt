@@ -1,0 +1,72 @@
+# A6 fix C9 (time errors linked to fields and announced), branch a6/work, 2026-11-29T22:02:29+05:00, Node v22.23.5, npm 10.9.9
+
+## 1. New tests on the UNFIXED code (18e39b5, scratch copy): expected to fail
+$ npx vitest run tests/ui/timeFieldErrors.test.tsx tests/unit/availability.test.ts
+   × validateTimes – AC5 issues name their fields (C9) > missing or fractional fields name that field 8ms
+   × validateTimes – AC5 issues name their fields (C9) > window, start-after-now and duration issues name the fields involved 1ms
+   × AC5 – time errors are linked to their fields (C9) > empty End: End is aria-invalid and described by its error 89ms
+   × AC5 – time errors are linked to their fields (C9) > start = now: Start is aria-invalid and described by the "after now" error 87ms
+   × AC5 – time errors are linked to their fields (C9) > 121 minutes: End is aria-invalid and described by the duration error 75ms
+   × AC5 – time errors are linked to their fields (C9) > start after end: both Start and End are aria-invalid 79ms
+   × AC5 – live warnings are announced (C9) > a polite live region exists before any warning and then receives the warning text 29ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  7 failed | 49 passed (56)
+
+## 2. TC1–TC8 in headless Chrome after the fix vs test-results/a6-browser.txt
+TC1–TC8 browser results IDENTICAL to a6-browser.txt (12 lines)
+Screenshots: same page size for all 11; pixel differences only in animated areas (Check button press, focus rings, room highlight), which differ the same way when the unfixed code is re-shot. Committed screenshots kept.
+
+## 3. Full gate after the fix
+$ npm run check
+
+> vite-react-typescript-starter@0.0.0 check
+> npm test && npm run typecheck && npm run lint && npm run build
+
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /home/claude/smart-campus-assignment-04
+
+ ✓ tests/unit/availability.test.ts (49 tests) 12ms
+ ✓ tests/ui/App.regression.test.tsx (33 tests) 1710ms
+ ✓ tests/ui/features.test.tsx (21 tests) 1376ms
+ ✓ tests/ui/a6-common.test.tsx (8 tests) 980ms
+ ✓ tests/unit/roomFilter.test.ts (24 tests) 8ms
+ ✓ tests/ui/timeFieldErrors.test.tsx (7 tests) 555ms
+ ✓ tests/ui/ruleDisplay.test.tsx (9 tests) 591ms
+ ✓ tests/unit/rooms.test.ts (10 tests) 5ms
+ ✓ tests/unit/time.test.ts (10 tests) 4ms
+
+ Test Files  9 passed (9)
+      Tests  171 passed (171)
+   Start at  22:02:40
+   Duration  12.24s (transform 262ms, setup 979ms, collect 729ms, tests 5.24s, environment 3.46s, prepare 520ms)
+
+
+> vite-react-typescript-starter@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.node.json
+
+
+> vite-react-typescript-starter@0.0.0 lint
+> eslint .
+
+
+> vite-react-typescript-starter@0.0.0 build
+> vite build
+
+vite v5.4.8 building for production...
+transforming...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 1584 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB │ gzip:  0.33 kB
+dist/assets/index-CUi8cbQa.css   14.89 kB │ gzip:  3.52 kB
+dist/assets/index-Bx_mH25S.js   165.99 kB │ gzip: 52.69 kB
+✓ built in 2.58s
+--> EXIT CODE: 0
