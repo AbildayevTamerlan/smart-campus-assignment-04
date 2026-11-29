@@ -1,0 +1,20 @@
+# A6 TC1–TC8 UI tests (jsdom), branch a6/work, 2026-11-29T21:38:10+05:00, Node v22.23.5
+$ npx vitest run tests/ui/a6-common.test.tsx --reporter=verbose
+
+ RUN  v2.1.9 /home/claude/smart-campus-assignment-04
+
+ ✓ tests/ui/a6-common.test.tsx > A6 common test cases (same as the Power Apps run) > TC1 – normal: lib-201 14:00–15:00 is Available (AC1, AC4)
+ ✓ tests/ui/a6-common.test.tsx > A6 common test cases (same as the Power Apps run) > TC2 – boundary: exactly 120 min (hum-102 09:00–11:00) is Available (AC2)
+ ✓ tests/ui/a6-common.test.tsx > A6 common test cases (same as the Power Apps run) > TC3 – boundary: 121 min (hum-102 09:00–11:01) is Unavailable, Booking too long (AC2, AC5)
+ ✓ tests/ui/a6-common.test.tsx > A6 common test cases (same as the Power Apps run) > TC4 – boundary: touching a booking end (eng-110 10:00–11:00) is Available (AC4)
+ ✓ tests/ui/a6-common.test.tsx > A6 common test cases (same as the Power Apps run) > TC5 – boundary: start = now (hum-102 09:00) is Unavailable, not in the future (AC1, AC5)
+ ✓ tests/ui/a6-common.test.tsx > A6 common test cases (same as the Power Apps run) > TC6 – invalid input: empty End shows an error and is Unavailable (AC5, AC1)
+ ✓ tests/ui/a6-common.test.tsx > A6 common test cases (same as the Power Apps run) > TC7 – blocked room: med-014 13:00–14:00 is Unavailable, Room is blocked (AC3)
+ ✓ tests/ui/a6-common.test.tsx > A6 common test cases (same as the Power Apps run) > TC8 – repeated: overlap, edit End, check again, check once more (AC4, AC5)
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  21:38:10
+   Duration  1.91s (transform 168ms, setup 118ms, collect 252ms, tests 808ms, environment 394ms, prepare 116ms)
+
+--> EXIT CODE: 0
