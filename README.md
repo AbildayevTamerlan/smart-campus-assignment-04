@@ -32,7 +32,7 @@ Started as a Bolt.new export (commit `d809e10`). It was then refactored, extende
 ```sh
 npm ci              # install exact dependency versions from package-lock.json
 npm run dev         # start the dev server (http://localhost:5173)
-npm test            # run all 137 tests once (Vitest + jsdom)
+npm test            # run all 171 tests once (Vitest + jsdom)
 npm run build       # production build into dist/
 npm run preview     # serve the production build
 npm run typecheck   # TypeScript check of src/, tests/ and the Vite/Vitest configs (three tsc passes)
@@ -57,20 +57,23 @@ src/
     rooms.ts                Room type, EQUIPMENT list, 5 fictional rooms (1 blocked)
   domain/                   Pure TypeScript, no React
     time.ts                 toHHMM / fromHHMM, MINUTES_PER_DAY, MAX_BOOKING_MINUTES
-    availability.ts         validateTimes + checkAvailability: integer minutes, time window, duration, blocked, overlap (AC1–AC5, F3)
+    availability.ts         validateTimes + checkAvailability: integer minutes, time window, duration, blocked,
+                            invalid booking data (fails closed), overlap (AC1–AC5, F3)
     roomFilter.ts           parseAttendees, hasCapacity (F1), hasAllEquipment (F2), filterRooms
   components/               Presentation only
     AppHeader, RoomFilters, RoomList, TimeField, TimeReadout, ValidationWarnings,
     CheckActions, ResultCard, BookingsPanel, BookingTimeline, BookingList, RulesPanel
 tests/
   setup.ts                  jest-dom matchers, cleanup
-  unit/                     availability (40), roomFilter (24), time (10)
+  unit/                     availability (49), roomFilter (24), rooms (10: catalog data is valid), time (10)
   ui/                       App.regression (33: written against the original), features (21: F1–F5, end-to-end),
-                            ruleDisplay (9: rule texts, duration chip, timeline overlay)
-test-results/               Saved test output: baseline, after-refactor, final, a5-baseline, a5-final
+                            ruleDisplay (9: rule texts, duration chip, timeline overlay),
+                            a6-common (8: TC1–TC8, the cases shared with the Power Apps version),
+                            timeFieldErrors (7: invalid time fields marked and linked to their warnings)
+test-results/               Saved test output: baseline, after-refactor, final, a5-baseline, a5-final, a6-*
 .github/workflows/check.yml CI: npm ci + npm run check on every push
 AGENTS.md                   Rules for AI coding agents
-docs/                       Evaluation, diagrams, screenshots
+docs/                       Evaluation, diagrams, screenshots (A4/A5 and A6), screenshot scripts
 ```
 
 "Is this room free at this time?" (`availability.ts`) and "Does this room fit my needs?" (`roomFilter.ts`) are deliberately separate modules.
@@ -87,11 +90,30 @@ docs/                       Evaluation, diagrams, screenshots
 - [test-results/a5-baseline.txt](test-results/a5-baseline.txt): 113/113, all four checks at tag `a5-baseline` (`534eeca`)
 - [test-results/a5-final.txt](test-results/a5-final.txt): 137/137 (74 unit + 63 UI), all four checks and `npm run check` after the Assignment 5 fixes
 
+### Assignment 6: code-based vs low-code comparison
+
+The same feature (room availability check) was also built in Power Apps. Eight common test cases, TC1–TC8, were run on both versions through the UI.
+
+- [tests/ui/a6-common.test.tsx](tests/ui/a6-common.test.tsx): TC1–TC8 as automated UI tests
+- [docs/scripts/a6-screenshots.cjs](docs/scripts/a6-screenshots.cjs): runs TC1–TC8 in headless Chrome and saves the screenshots
+- [docs/a6-screenshots/](docs/a6-screenshots/): one screenshot per test case (TC8: one per step a–d)
+- [test-results/a6-common.txt](test-results/a6-common.txt): 8/8 (jsdom); [test-results/a6-browser.txt](test-results/a6-browser.txt): 11/11 steps (headless Chrome); [test-results/a6-check.txt](test-results/a6-check.txt): 145/145, `npm run check` before the fixes
+- [test-results/a6-fix-c1.txt](test-results/a6-fix-c1.txt): fix C1, new tests failing before, TC1–TC8 unchanged, 162/162 after
+- [test-results/a6-fix-c9.txt](test-results/a6-fix-c9.txt): fix C9, new tests failing before, TC1–TC8 unchanged, 171/171 after
+
+Two findings from the A6 code review were fixed, each test-first:
+
+- **C1:** a booking with invalid times (reversed, empty, fractional, NaN or outside 0–1440) never overlapped, so the slot was reported Available. The check now fails closed with "Booking data invalid".
+- **C9:** time-field errors were visual only. An invalid time field now has `aria-invalid`, is described by its warning, and the warnings sit in a polite live region.
+
 ## Known limitations
 
-- The page can't enter an end time of 24:00 (1440). The rules accept it, but `<input type="time">` stops at 23:59.
-- `npm audit` reports 2 critical advisories in the dev-only test tooling (`vitest` 2.1.9); the shipped app has none (`npm audit --omit=dev`).
+- The page can't enter an end time of 24:00 (1440). The rules accept it, but `<input type="time">` stops at 23:59; in Chrome, typing 2400 silently becomes 23:00.
+- `npm audit` reports 25 advisories in the dev-only tooling, 2 of them critical (`vitest` 2.1.9); the shipped app has none (`npm audit --omit=dev`).
 - At 390 px the timeline's hour labels overlap.
+- "Now" is not range-checked in the domain functions, and `toHHMM` wraps out-of-range values (e.g. 1500 → "01:00"). The page can't produce such values.
+- The duration warning hard-codes "(2 hours)" next to `MAX_BOOKING_MINUTES`.
+- "Now" is typed by the user, so the "start after now" rule can be bypassed. Fine for a prototype, not for real bookings.
 
 The full list is in [docs/EVALUATION.md](docs/EVALUATION.md#remaining-limitations).
 
@@ -115,3 +137,7 @@ The full list is in [docs/EVALUATION.md](docs/EVALUATION.md#remaining-limitation
 | `eabf370` | Fix: reject non-integer minutes (AC1) |
 | `748253b` | Typecheck covers tests, `npm run check`, CI workflow |
 | `9ff3f69` | Check output after the fixes (137/137) |
+| `2bcbf1d` | A6: TC1–TC8 as UI tests, headless-browser screenshots (145/145) |
+| `18e39b5` | A6 fix C1: reject invalid booking data (162/162) |
+| `5486fc4` | A6 fix C9: invalid time fields marked, linked and announced (171/171) |
+| *(this commit)* | A6: README and AGENTS.md updated |

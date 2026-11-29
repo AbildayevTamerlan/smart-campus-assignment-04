@@ -78,6 +78,9 @@ CI runs the same `npm run check` on every push. A green local run does not repla
 
 - End time 24:00 cannot be entered on the page (`<input type="time">` stops at 23:59). Documented, kept as is.
 - `npm audit` reports dev-only vulnerabilities; fixing the critical ones needs a major Vitest upgrade. Deferred until reviewed.
+- C2: `now` is not range-checked in `validateTimes`, and `toHHMM` wraps out-of-range values (1500 → "01:00"). Domain level only; the page cannot produce such values. Kept as is.
+- C4: the duration warning hard-codes "(2 hours)" next to `MAX_BOOKING_MINUTES`. Kept as is.
+- C8: `now` is typed by the user, so the "start after now" rule can be bypassed. Accepted for this prototype; a real booking system must take now from a trusted clock.
 
 ## Forbidden actions
 
