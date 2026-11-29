@@ -1,0 +1,16 @@
+# A6 TC1–TC8 in headless Chrome (vite preview of npm run build), 2026-11-29T21:38:12+05:00
+$ NODE_PATH=<global playwright 1.63.0> CHROME=/usr/bin/google-chrome node docs/scripts/a6-screenshots.cjs
+browser: 153.0.8010.12  url: http://localhost:4173/
+TC1    PASS  status=Available  reason=Available  detail=14:00–15:00 (60 min) is free on this room.  warnings=[]  bookingsListed=3
+TC2    PASS  status=Available  reason=Available  detail=09:00–11:00 (120 min) is free on this room.  warnings=[]  bookingsListed=0
+TC3    PASS  status=Unavailable  reason=Booking too long  detail=Duration is 121 min. Maximum allowed is 120 min.  warnings=["Duration must not exceed 120 minutes (2 hours)."]  bookingsListed=0
+TC4    PASS  status=Available  reason=Available  detail=10:00–11:00 (60 min) is free on this room.  warnings=[]  bookingsListed=2
+TC5    PASS  status=Unavailable  reason=Start is not in the future  detail=Start (09:00) must be strictly after now (09:00).  warnings=["Start must be strictly after 'now'."]  bookingsListed=0
+TC6    PASS  status=Unavailable  reason=Invalid time input  detail=Use HH:MM format for all fields.  warnings=["'End' must be a valid time (HH:MM)."]  bookingsListed=3
+TC7    PASS  status=Unavailable  reason=Room is blocked  detail=This room is currently blocked and cannot be booked.  warnings=[]  bookingsListed=1
+TC8a   PASS  status=Unavailable  reason=Overlaps an existing booking  detail=Conflicts with "Guest Lecture" (14:00–16:00).  warnings=[]  bookingsListed=3
+TC8b   PASS  status=(no result)  reason=-  detail=-  warnings=[]  bookingsListed=3
+TC8c   PASS  status=Available  reason=Available  detail=13:00–14:00 (60 min) is free on this room.  warnings=[]  bookingsListed=3
+TC8d   PASS  status=Available  reason=Available  detail=13:00–14:00 (60 min) is free on this room.  warnings=[]  bookingsListed=3
+ALL PASS
+--> EXIT CODE: 0

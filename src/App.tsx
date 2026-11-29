@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Clock } from "lucide-react";
 import {
   type AvailabilityResult,
+  type TimeFieldName,
   checkAvailability,
   validateTimes,
 } from "@/domain/availability";
@@ -60,7 +61,17 @@ function App() {
 
   // Live warnings come from the same validation the Check button uses.
   const validation = validateTimes({ now, start, end });
-  const fieldIssues = validation.ok ? [] : validation.issues.map((issue) => issue.message);
+  const issueIdPrefix = useId();
+  const fieldIssues = validation.ok
+    ? []
+    : validation.issues.map((issue, i) => ({
+        id: `${issueIdPrefix}-issue-${i}`,
+        message: issue.message,
+        fields: validation.issueFields[i],
+      }));
+  // Ids of the warnings about one field, so the field can point to them (AC5).
+  const errorIdsFor = (field: TimeFieldName) =>
+    fieldIssues.filter((issue) => issue.fields.includes(field)).map((issue) => issue.id);
 
   function handleCheck() {
     if (!selectedRoom) {
@@ -135,9 +146,9 @@ function App() {
           />
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <TimeField label="Now" hint="current time" value={nowStr} onChange={editTime(setNowStr)} icon={clockIcon} />
-            <TimeField label="Start" hint="booking begin" value={startStr} onChange={editTime(setStartStr)} icon={clockIcon} />
-            <TimeField label="End" hint="booking end" value={endStr} onChange={editTime(setEndStr)} icon={clockIcon} />
+            <TimeField label="Now" hint="current time" value={nowStr} onChange={editTime(setNowStr)} icon={clockIcon} errorIds={errorIdsFor("Now")} />
+            <TimeField label="Start" hint="booking begin" value={startStr} onChange={editTime(setStartStr)} icon={clockIcon} errorIds={errorIdsFor("Start")} />
+            <TimeField label="End" hint="booking end" value={endStr} onChange={editTime(setEndStr)} icon={clockIcon} errorIds={errorIdsFor("End")} />
           </div>
 
           <TimeReadout now={now} start={start} end={end} />

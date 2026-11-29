@@ -275,3 +275,77 @@ describe('validateTimes – AC1 integer check keeps the priority order', () => {
     }
   });
 });
+
+// C1 (A6 review): booking data was never validated, so a reversed, empty,
+// NaN or out-of-range booking never overlapped and the slot came back Available.
+// The check now fails closed: any invalid booking in the room gives Unavailable.
+describe('checkAvailability – AC4 / AC5 invalid booking data (C1)', () => {
+  const slot = { now: 480, start: 600, end: 660 }; // 10:00–11:00, valid and free
+  const withBooking = (start: number, end: number, blocked = false) =>
+    checkAvailability(slot, [{ id: 'bad', title: 'Broken Booking', start, end }], blocked);
+
+  it('rejects a reversed booking (start > end) instead of reporting Available', () => {
+    const r = withBooking(700, 500);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe('Booking data invalid');
+    expect(r.detail).toContain('Broken Booking');
+  });
+
+  it('rejects a zero-length booking (start == end)', () => {
+    expect(withBooking(630, 630)).toMatchObject({ ok: false, reason: 'Booking data invalid' });
+  });
+
+  it('rejects NaN, Infinity and fractional booking times', () => {
+    expect(withBooking(NaN, 700).reason).toBe('Booking data invalid');
+    expect(withBooking(500, Infinity).reason).toBe('Booking data invalid');
+    expect(withBooking(500.5, 700).reason).toBe('Booking data invalid');
+  });
+
+  it('rejects booking times outside 0–1440', () => {
+    expect(withBooking(-60, 30).reason).toBe('Booking data invalid');
+    expect(withBooking(1400, 1500).reason).toBe('Booking data invalid');
+  });
+
+  it('rejects the whole room when only one of several bookings is invalid', () => {
+    const r = checkAvailability(slot, [
+      { id: 'ok', title: 'Fine Booking', start: 900, end: 960 },
+      { id: 'bad', title: 'Broken Booking', start: 1000, end: 950 },
+    ], false);
+    expect(r).toMatchObject({ ok: false, reason: 'Booking data invalid' });
+    expect(r.detail).toContain('Broken Booking');
+  });
+
+  it('keeps the rule order: time errors first, then blocked, then booking data', () => {
+    expect(checkAvailability({ now: 480, start: 600, end: null }, [{ id: 'bad', title: 'B', start: 700, end: 500 }], false).reason)
+      .toBe('Invalid time input');
+    expect(withBooking(700, 500, true).reason).toBe('Room is blocked');
+  });
+
+  it('accepts valid boundary bookings (0–60 and 1380–1440)', () => {
+    const r = checkAvailability(slot, [
+      { id: 'a', title: 'Early', start: 0, end: 60 },
+      { id: 'b', title: 'Late', start: 1380, end: 1440 },
+    ], false);
+    expect(r.ok).toBe(true);
+  });
+});
+
+// C9 (A6 review): each issue names the field(s) it is about (issueFields[i] for
+// issues[i]), so the UI can mark exactly those inputs invalid and link the
+// message to them (AC5).
+describe('validateTimes – AC5 issues name their fields (C9)', () => {
+  const fieldsOf = (input: { now: number | null; start: number | null; end: number | null }) => {
+    const v = validateTimes(input);
+    return v.ok ? [] : v.issueFields;
+  };
+
+  it('missing or fractional fields name that field', () => {
+    expect(fieldsOf({ now: null, start: 600.5, end: null })).toEqual([['Now'], ['Start'], ['End']]);
+  });
+
+  it('window, start-after-now and duration issues name the fields involved', () => {
+    expect(fieldsOf({ now: 480, start: 660, end: 600 })).toEqual([['Start', 'End']]);
+    expect(fieldsOf({ now: 600, start: 600, end: 660 })).toEqual([['Start']]);
+    expect(fieldsOf({ now: 480, start: 540, end: 661 })).toEqual([['End']]);
+  });
+});
